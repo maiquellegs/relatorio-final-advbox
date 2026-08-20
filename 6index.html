@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSI - Avaliação de Marcos de Sucesso</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nota0: '#ef4444',
+                        nota1: '#f97316',
+                        nota2: '#eab308',
+                        nota3: '#22c55e',
+                        nota4: '#2563eb',
+                        brand: '#001e7d' // Cor principal do cabeçalho/rodapé
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .nota-btn.selected[data-nota="0"] { background-color: #ef4444; color: white; border-color: #ef4444; }
+        .nota-btn.selected[data-nota="1"] { background-color: #f97316; color: white; border-color: #f97316; }
+        .nota-btn.selected[data-nota="2"] { background-color: #eab308; color: white; border-color: #eab308; }
+        .nota-btn.selected[data-nota="3"] { background-color: #22c55e; color: white; border-color: #22c55e; }
+        .nota-btn.selected[data-nota="4"] { background-color: #2563eb; color: white; border-color: #2563eb; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Estilos EXCLUSIVOS para gerar o PDF (Edge-to-Edge) */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            body { 
+                background-color: #ffffff !important; 
+                color: #334155 !important;
+                padding: 0; 
+                margin: 0; 
+            }
+            
+            .no-print { display: none !important; }
+            #main-interface { display: none !important; }
+            
+            /* Zerar as margens da página permite criar cabeçalhos de ponta a ponta */
+            @page { 
+                margin: 0; 
+                size: A4 portrait;
+            }
+
+            #pdf-report { 
+                display: flex !important; 
+                flex-direction: column;
+                min-height: 100vh;
+                width: 100%; 
+                max-width: 100%; 
+                background-color: #ffffff !important;
+            }
+
+            /* Proteções de quebra de página */
+            .print-avoid-break, li, .pdf-card { 
+                break-inside: avoid !important; 
+                page-break-inside: avoid !important; 
+                display: block !important;
+            }
+            
+            h1, h2, h3, .pdf-header {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 pb-20">
+
+    <!-- ========================================== -->
+    <!-- INTERFACE PRINCIPAL DO SISTEMA -->
+    <!-- ========================================== -->
+    <div id="main-interface">
+        
+        <!-- Navegação / Cabeçalho do Sistema -->
+        <nav class="bg-brand text-white p-5 shadow-lg flex justify-between items-center sticky top-0 z-40 no-print border-b-4 border-blue-600">
+            <div class="flex items-center gap-4 max-w-6xl mx-auto w-full">
+                <img src="Avatar Principal.png" alt="Logo" class="w-10 h-10 object-contain bg-white rounded p-1">
+                <h1 class="text-2xl font-bold tracking-wide">Avaliação de Marcos de Sucesso</h1>
+            </div>
+        </nav>
+
+        <div class="max-w-6xl mx-auto mt-8 p-4">
+            
+            <!-- Painel de Dados do Cliente -->
+            <div class="bg-white p-8 rounded-xl shadow-sm mb-6 border border-gray-100 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-blue-600"></div>
+                
+                <div class="flex flex-col md:flex-row gap-8 w-full items-start">
+                    <div class="w-full pt-1">
+                        <div class="mb-6">
+                            <label class="text-xs text-gray-400 font-bold uppercase tracking-wider">Nome do Cliente</label>
+                            <input type="text" id="input-nome-cliente" placeholder="Digite o nome do cliente..." class="text-3xl font-bold text-gray-800 bg-transparent border-b-2 border-gray-200 focus:border-blue-600 outline-none w-full pb-2 transition-colors">
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-700">
+                            <div class="flex flex-col gap-1">
+                                <label class="text-xs text-gray-400 font-bold uppercase tracking-wider">ID da Conta <span class="text-red-500">*</span></label>
+                                <div class="flex items-center border-b-2 border-gray-200 focus-within:border-blue-600 transition-colors pb-1">
+                                    <i class="fa-solid fa-hashtag text-blue-500 mr-2"></i>
+                                    <input type="text" id="input-conta-id" placeholder="Somente números..." class="bg-transparent outline-none w-full" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-col gap-1">
+                                <label class="text-xs text-gray-400 font-bold uppercase tracking-wider">IS Responsável</label>
+                                <div class="flex items-center border-b-2 border-gray-200 focus-within:border-blue-600 transition-colors pb-1">
+                                    <i class="fa-solid fa-user-tie text-blue-500 mr-2"></i>
+                                    <input list="lista-is" id="input-is-responsavel" placeholder="Pesquisar nome..." class="bg-transparent outline-none w-full cursor-pointer">
+                                    <datalist id="lista-is">
+                                        <option value="Ana Carolina Lazaretti">
+                                        <option value="Camila Adamor">
+                                        <option value="Carolina Keller">
+                                        <option value="Douglas Loureiro">
+                                        <option value="João Vitor Valentim">
+                                        <option value="Kaleu Paes">
+                                        <option value="Karin Tafernaberry">
+                                        <option value="Karlessa Mantovani">
+                                        <option value="Larissa Guimarães">
+                                        <option value="Lorraine Mendes">
+                                        <option value="Luisa Cortes">
+                                        <option value="Maiquelle Godinho">
+                                        <option value="Marcela Reis">
+                                        <option value="Nathália Machado">
+                                        <option value="Rebeca Maciel">
+                                        <option value="Taline Vieira">
+                                        <option value="Tamiris Gervasoni">
+                                        <option value="Tauanne Lima">
+                                    </datalist>
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-col gap-1">
+                                <label class="text-xs text-gray-400 font-bold uppercase tracking-wider">Data da Análise</label>
+                                <div class="flex items-center border-b-2 border-gray-200 focus-within:border-blue-600 transition-colors pb-1">
+                                    <i class="fa-regular fa-calendar text-blue-500 mr-2"></i>
+                                    <input type="date" id="input-data-analise" class="bg-transparent outline-none w-full">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Indicadores (KPIs) -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Índice de Maturidade</p>
+                    <p class="text-4xl font-black text-gray-800" id="kpi-maturidade">0%</p>
+                    <span id="badge-maturidade" class="text-xs font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded-md mt-3 inline-block self-start">Não Avaliado</span>
+                </div>
+                
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute bottom-0 left-0 w-full h-1 bg-gray-100">
+                        <div class="h-1 bg-green-500 transition-all duration-500" id="barra-aderencia" style="width: 0%"></div>
+                    </div>
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Adesão ao Sistema</p>
+                    <p class="text-4xl font-black text-green-600" id="kpi-aderencia">0.0%</p>
+                    <p class="text-xs text-gray-400 mt-3 font-medium">Uso prático das ferramentas</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Média Geral</p>
+                    <p class="text-4xl font-black text-gray-800" id="kpi-media">0.00</p>
+                    <p class="text-xs text-gray-400 mt-3 font-medium">Notas atribuídas (0 a 4)</p>
+                </div>
+                
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Marcos Avaliados</p>
+                    <p class="text-4xl font-black text-gray-800"><span id="kpi-avaliados">0</span><span class="text-xl text-gray-300">/17</span></p>
+                    <p class="text-xs text-gray-400 mt-3 font-medium">Progresso da análise</p>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-end mb-6 border-b pb-2">
+                <h3 class="text-2xl font-bold text-gray-800">Diagnóstico dos Marcos</h3>
+                <button onclick="gerarRelatorioIA()" class="text-blue-600 hover:text-blue-800 font-bold text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Insights IA
+                </button>
+            </div>
+            
+            <div id="lista-marcos" class="space-y-4">
+                <!-- Cards renderizados via JS -->
+            </div>
+
+            <!-- Botões de Geração de PDF Separados -->
+            <div class="mt-12 flex justify-end gap-4 no-print border-t pt-8 border-gray-200">
+                <button onclick="gerarPDF('cliente')" class="bg-brand hover:bg-slate-800 text-white px-6 py-4 rounded-lg font-bold transition shadow-lg flex items-center gap-3 text-lg">
+                    <i class="fa-solid fa-file-pdf text-red-400"></i> PDF (Visão do Cliente)
+                </button>
+                <button onclick="gerarPDF('is')" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-4 rounded-lg font-bold transition shadow-lg flex items-center gap-3 text-lg">
+                    <i class="fa-solid fa-clipboard-list text-blue-200"></i> PDF (Interno IS)
+                </button>
+            </div>
+
+        </div>
+    </div> <!-- Fim Main Interface -->
+
+
+    <!-- ========================================== -->
+    <!-- LAYOUT DO PDF (EDGE-TO-EDGE / PONTA A PONTA) -->
+    <!-- ========================================== -->
+    <div id="pdf-report" class="hidden text-slate-800">
+        
+        <!-- CABEÇALHO FULL-WIDTH -->
+        <div class="bg-brand text-white px-16 py-12 flex items-center justify-between print-avoid-break" style="background-color: #001e7d !important; color: white !important;">
+            <div class="flex items-center gap-6">
+                <!-- Avatar no Cabeçalho do PDF -->
+                <div class="bg-white p-2 rounded-xl">
+                    <img src="Avatar Principal.png" alt="Logo Advbox" class="w-20 h-20 object-contain">
+                </div>
+                <div>
+                    <h1 id="pdf-cliente-nome" class="text-4xl font-black mb-1">Nome do Cliente</h1>
+                    <p class="text-blue-300 font-medium tracking-wide text-lg">Relatório de Alinhamento e Marcos de Sucesso</p>
+                </div>
+            </div>
+            
+            <div class="text-right text-sm text-slate-300 space-y-1">
+                <p id="pdf-conta-id-container" style="display: none;">ID da Conta: <strong id="pdf-conta-id" class="text-white"></strong></p>
+                <p>IS Responsável: <strong id="pdf-is-nome" class="text-white"></strong></p>
+                <p>Data da Análise: <strong id="pdf-data" class="text-white"></strong></p>
+            </div>
+        </div>
+
+        <!-- CONTEÚDO DINÂMICO (Cresce para ocupar o espaço) -->
+        <div id="pdf-dynamic-content" class="flex-grow px-16 py-12 bg-white"></div>
+
+        <!-- RODAPÉ FULL-WIDTH -->
+        <div class="bg-brand text-white px-16 py-10 mt-auto print-avoid-break text-center" style="background-color: #001e7d !important; color: white !important;">
+            <p class="text-xl font-bold mb-1"><span id="pdf-footer-is-nome"></span></p>
+            <p class="text-sm text-slate-400 mb-6 font-medium tracking-wider">Implementation Success (IS) - Advbox</p>
+            
+            <div class="inline-block mx-auto">
+                <img src="Logotipo CompletoPNG.png" alt="Advbox" class="w-64 mx-auto object-contain">
+            </div>
+        </div>
+
+    </div> <!-- Fim Layout PDF -->
+
+
+    <!-- Modal Relatório IA -->
+    <div id="modalIA" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4 no-print">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="bg-brand p-6 text-white sticky top-0 flex justify-between items-start">
+                <div>
+                    <h2 class="text-2xl font-bold"><i class="fa-solid fa-robot mr-2 text-blue-400"></i>Insights de IA</h2>
+                    <p class="text-slate-300 mt-1">Análise consultiva baseada nas suas notas.</p>
+                </div>
+                <button onclick="fecharModalIA()" class="text-white hover:text-gray-300 text-3xl">&times;</button>
+            </div>
+            <div class="p-12 text-gray-700 text-center">
+                <i class="fa-solid fa-gears text-5xl text-gray-300 mb-4 animate-spin"></i>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Processando com Gemini...</h3>
+                <p class="text-gray-500">Na versão final, a IA interpretará automaticamente as deficiências e forças do cliente.</p>
+            </div>
+            <div class="p-6 bg-gray-50 border-t flex justify-end">
+                <button onclick="fecharModalIA()" class="bg-gray-800 hover:bg-gray-900 text-white px-6 py-2 rounded-md font-bold transition">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('input-data-analise').valueAsDate = new Date();
+
+        const marcosDeSucesso = [
+            { id: 1, nome: "Responsável Intimações", desc: "Definição clara do responsável pelas intimações.", mensagemMelhoria: "A gestão de intimações precisa ser centralizada. Defina uma única pessoa (Controller) responsável por receber as intimações do escritório para realizar o fluxo de tratamento. Isso evita perda de prazos e duplicação de trabalho." },
+            { id: 2, nome: "Atribuição de tarefas a partir das intimações RI-DT", desc: "Geração de tarefas vinculadas no sistema.", mensagemMelhoria: "O fluxo de tratamento de intimações está incompleto. É necessário que o responsável garanta a atribuição correta de tarefas e prazos a partir de cada intimação recebida, marcando-as como concluídas no sistema após a distribuição." },
+            { id: 3, nome: "Sistema de controle de prazos fatais padronizados", desc: "Uso rigoroso do controle de prazos fatais nas tarefas certas.", mensagemMelhoria: "O controle de prazos fatais apresenta riscos operacionais. Padronize a utilização de tarefas específicas para prazos judiciais (ex: Apelação, Recurso, Razões Finais), evitando o uso perigoso de 'recados' ou 'comentários' genéricos." },
+            { id: 4, nome: "Controlar as 4 datas base dos processos", desc: "Lançamento correto das datas principais de tramitação.", mensagemMelhoria: "A linha do tempo dos seus processos está com lacunas. Garanta o preenchimento das 4 datas base nos processos que estão em fase judicial ou de execução para garantir relatórios precisos e um acompanhamento processual confiável." },
+            { id: 5, nome: "Organização dos processos por fase/etapa adequada", desc: "Estruturação visual correta da evolução processual.", mensagemMelhoria: "A organização do acervo precisa de revisão. Certifique-se de que os processos estão tramitando nas fases e etapas corretas, evitando incongruências graves como processos com número CNJ parados em fases de negociação administrativa." },
+            { id: 6, nome: "Gestão por tarefa configurada", desc: "Lista de tarefas nas fases certas, pontuação e não genéricas.", mensagemMelhoria: "A estrutura de tarefas do escritório precisa ser otimizada. Configure suas tarefas vinculando-as às fases processuais corretas e atribua pontuações de produtividade a elas, eliminando o uso excessivo de tarefas soltas e genéricas." },
+            { id: 7, nome: "100% da equipe aprendeu a usar o sistema", desc: "Adesão e treinamento completo da equipe (usuários ativos).", mensagemMelhoria: "Identificamos baixa adesão da equipe ao sistema. É fundamental promover um alinhamento interno para garantir que todos os colaboradores acessem a plataforma frequentemente e registrem suas tarefas e conclusões no ambiente digital." },
+            { id: 8, nome: "Comunicação Multilateral pelo sistema", desc: "Comunicação centralizada na plataforma.", mensagemMelhoria: "A comunicação interna do escritório está descentralizada ou focada apenas no judicial. Direcione toda a troca de informações, andamentos recentes e delegação de demandas para dentro do sistema, engajando toda a equipe em um fluxo unificado." },
+            { id: 9, nome: "Uso correto de tarefas, não usar só recado ou andamentos", desc: "Tarefas acionáveis em vez de meras anotações.", mensagemMelhoria: "A equipe não está utilizando a gestão de tarefas em seu pleno potencial. Substitua o uso de 'andamentos manuais' ou eventos genéricos para atendimentos. Crie e utilize tarefas específicas e acionáveis para melhorar a medição de produtividade." },
+            { id: 10, nome: "Integração das intimações: Diários e Eletrônicas", desc: "Captura automática de publicações operante.", mensagemMelhoria: "A captura automática de intimações apresenta vulnerabilidades. Revise se os diários contratados cobrem todas as suas necessidades e garanta que 100% das senhas dos tribunais eletrônicos estejam configuradas e ativas no sistema." },
+            { id: 11, nome: "100% dos processos e recursos no sistema", desc: "Centralização total do acervo (Judiciais e Administrativos).", mensagemMelhoria: "O acervo do escritório não está totalmente centralizado. É uma premissa básica cadastrar a totalidade dos processos judiciais e administrativos no sistema para que as intimações recebidas possam ser vinculadas e tratadas corretamente." },
+            { id: 12, nome: "Grupos e tipos de ações definidos", desc: "Classificação eficiente para relatórios.", mensagemMelhoria: "A classificação dos seus processos precisa ser higienizada. Revise as configurações de 'Grupos de Ação', unificando nomenclaturas duplicadas (ex: separar 'Justiça do Trabalho' de 'Trabalhista' gera erros) para não inviabilizar relatórios futuros." },
+            { id: 13, nome: "Registro de honorários vinculados ao processo", desc: "Gestão de contratos e recebíveis vinculada ao processo.", mensagemMelhoria: "A gestão financeira não está refletindo a rentabilidade real do acervo. É essencial criar a cultura de vincular rigorosamente todos os lançamentos de receitas (honorários) aos seus respectivos processos dentro do sistema." },
+            { id: 14, nome: "Usar o Asaas", desc: "Emissão e controle de cobranças ativada.", mensagemMelhoria: "O escritório está perdendo boas oportunidades de automação. Recomendamos a ativação e utilização orgânica da integração com o Asaas para automatizar cobranças, emissão de boletos e reduzir a inadimplência." },
+            { id: 15, nome: "Financeiro parcial pelo sistema", desc: "Controle básico de contas a pagar e receber com cadastro adequado.", mensagemMelhoria: "O uso do módulo financeiro está incorreto ou subutilizado. Garanta o registro disciplinado de todas as receitas e despesas correntes, categorizando-as corretamente ao invés de lançar movimentações como meros 'registros internos'." },
+            { id: 16, nome: "Acompanhar a Origem dos Clientes", desc: "Registro de como o cliente chegou ao escritório.", mensagemMelhoria: "O escritório está operando sem dados estratégicos de captação. É crucial configurar as origens e tornar obrigatório o registro de 'Como o cliente nos conheceu' para medir com exatidão o retorno financeiro do marketing e de parceiros." },
+            { id: 17, nome: "Cadastro de clientes completo e atualizado", desc: "Fichas completas com todos os dados essenciais.", mensagemMelhoria: "A qualidade da sua base de contatos precisa melhorar. Estabeleça um padrão de atendimento que exija o preenchimento completo das fichas (documentos, contatos, endereços) e garanta que sempre exista um processo vinculado a cada cliente." }
+        ];
+
+        let avaliacoes = {};
+
+        function renderizarMarcos() {
+            const container = document.getElementById('lista-marcos');
+            container.innerHTML = '';
+
+            marcosDeSucesso.forEach(marco => {
+                const num = String(marco.id).padStart(2, '0');
+                const html = `
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:border-blue-300 transition" id="card-${marco.id}">
+                    <div class="flex justify-between mb-5">
+                        <div>
+                            <h4 class="font-bold text-lg text-gray-800"><span class="text-blue-600 mr-2">#${num}</span>${marco.nome}</h4>
+                            <p class="text-sm text-gray-500 mt-1">${marco.desc}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-2 flex-wrap mb-4">
+                        <button class="nota-btn flex-1 min-w-[120px] py-2.5 border rounded-lg font-semibold text-gray-500 text-sm hover:bg-gray-50 transition" data-nota="0" onclick="selecionarNota(this, ${marco.id})">0 - Não iniciado</button>
+                        <button class="nota-btn flex-1 min-w-[120px] py-2.5 border rounded-lg font-semibold text-gray-500 text-sm hover:bg-gray-50 transition" data-nota="1" onclick="selecionarNota(this, ${marco.id})">1 - Inicial</button>
+                        <button class="nota-btn flex-1 min-w-[120px] py-2.5 border rounded-lg font-semibold text-gray-500 text-sm hover:bg-gray-50 transition" data-nota="2" onclick="selecionarNota(this, ${marco.id})">2 - Em desenv.</button>
+                        <button class="nota-btn flex-1 min-w-[120px] py-2.5 border rounded-lg font-semibold text-gray-500 text-sm hover:bg-gray-50 transition" data-nota="3" onclick="selecionarNota(this, ${marco.id})">3 - Consolidado</button>
+                        <button class="nota-btn flex-1 min-w-[120px] py-2.5 border rounded-lg font-semibold text-gray-500 text-sm hover:bg-gray-50 transition" data-nota="4" onclick="selecionarNota(this, ${marco.id})">4 - Excelência</button>
+                    </div>
+
+                    <p class="text-sm mt-3 mb-2 font-semibold hidden" id="status-${marco.id}"></p>
+                    
+                    <div class="hidden mt-3" id="obs-container-${marco.id}">
+                        <textarea id="obs-input-${marco.id}" class="w-full border border-gray-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none text-gray-700 bg-gray-50 transition-all" rows="2" placeholder="Adicionar observações do IS..."></textarea>
+                    </div>
+                </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function selecionarNota(btn, idMarco) {
+            const containerBtns = btn.parentElement;
+            const botoes = containerBtns.querySelectorAll('.nota-btn');
+            botoes.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+
+            const nota = parseInt(btn.getAttribute('data-nota'));
+            avaliacoes[idMarco] = nota;
+
+            document.getElementById(`obs-container-${idMarco}`).classList.remove('hidden');
+
+            const statusText = document.getElementById(`status-${idMarco}`);
+            statusText.classList.remove('hidden');
+            
+            const mensagens = {
+                0: '<span class="text-red-600 bg-red-50 px-3 py-1 rounded-full"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Crítico! (Nota 0)</span>',
+                1: '<span class="text-orange-600 bg-orange-50 px-3 py-1 rounded-full"><i class="fa-solid fa-circle-exclamation mr-1"></i>Atenção! (Nota 1)</span>',
+                2: '<span class="text-yellow-600 bg-yellow-50 px-3 py-1 rounded-full"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>Em desenvolvimento (Nota 2)</span>',
+                3: '<span class="text-green-600 bg-green-50 px-3 py-1 rounded-full"><i class="fa-solid fa-check mr-1"></i>Consolidado (Nota 3)</span>',
+                4: '<span class="text-blue-600 bg-blue-50 px-3 py-1 rounded-full"><i class="fa-solid fa-trophy mr-1"></i>Excelência! (Nota 4)</span>'
+            };
+            statusText.innerHTML = mensagens[nota];
+
+            calcularKPIs();
+        }
+
+        function calcularKPIs() {
+            const notasAtribuidas = Object.values(avaliacoes);
+            const qtdAvaliados = notasAtribuidas.length;
+            
+            if (qtdAvaliados === 0) return;
+
+            const soma = notasAtribuidas.reduce((a, b) => a + b, 0);
+            const media = soma / qtdAvaliados;
+            const pontuacaoMaximaAtual = qtdAvaliados * 4;
+            const aderencia = (soma / pontuacaoMaximaAtual) * 100;
+            const maturidade = (media / 4) * 100;
+
+            document.getElementById('kpi-avaliados').innerText = qtdAvaliados;
+            document.getElementById('kpi-media').innerText = media.toFixed(2);
+            document.getElementById('kpi-aderencia').innerText = aderencia.toFixed(1) + '%';
+            document.getElementById('kpi-maturidade').innerText = Math.round(maturidade) + '%';
+            
+            document.getElementById('barra-aderencia').style.width = aderencia + '%';
+
+            const barraAdesao = document.getElementById('barra-aderencia');
+            const textoAdesao = document.getElementById('kpi-aderencia');
+            if (aderencia < 40) {
+                barraAdesao.className = "bg-red-500 h-1 transition-all duration-500";
+                textoAdesao.className = "text-4xl font-black text-red-600";
+            } else if (aderencia < 70) {
+                barraAdesao.className = "bg-yellow-500 h-1 transition-all duration-500";
+                textoAdesao.className = "text-4xl font-black text-yellow-600";
+            } else {
+                barraAdesao.className = "bg-green-500 h-1 transition-all duration-500";
+                textoAdesao.className = "text-4xl font-black text-green-600";
+            }
+        }
+        
+        function formatarData(dataString) {
+            if (!dataString) return "Não informada";
+            const partes = dataString.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+        function gerarPDF(tipo) { 
+            const contaId = document.getElementById('input-conta-id').value;
+            if (!contaId || contaId.trim() === "") {
+                alert("Por favor, preencha o ID da Conta Advbox antes de gerar o relatório.");
+                document.getElementById('input-conta-id').focus();
+                return;
+            }
+
+            const cliente = document.getElementById('input-nome-cliente').value || "Nome não informado";
+            const isResp = document.getElementById('input-is-responsavel').value || "Não informado";
+            const dataAnalise = document.getElementById('input-data-analise').value;
+            
+            document.getElementById('pdf-cliente-nome').innerText = cliente;
+            document.getElementById('pdf-is-nome').innerText = isResp;
+            document.getElementById('pdf-footer-is-nome').innerText = isResp;
+            document.getElementById('pdf-data').innerText = formatarData(dataAnalise);
+
+            const pdfContaContainer = document.getElementById('pdf-conta-id-container');
+            if (tipo === 'is') {
+                pdfContaContainer.style.display = 'block';
+                document.getElementById('pdf-conta-id').innerText = contaId;
+            } else {
+                pdfContaContainer.style.display = 'none';
+            }
+
+            const dynamicContent = document.getElementById('pdf-dynamic-content');
+            dynamicContent.innerHTML = '';
+
+            const valorAdesao = document.getElementById('kpi-aderencia').innerText;
+
+            if (tipo === 'cliente') {
+                let htmlCliente = `
+                    <div class="mb-12 flex justify-between items-end print-avoid-break border-b border-gray-200 pb-6">
+                        <div class="max-w-2xl">
+                            <h2 class="text-3xl font-black text-slate-800 mb-2">Análise Estratégica</h2>
+                            <p class="text-slate-500 text-lg">Resumo da sua operação focado em maturidade e eficiência.</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-1">Adesão Prática</p>
+                            <p class="text-4xl font-black text-blue-600">${valorAdesao}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-14">
+                        <div class="bg-slate-50 border-l-4 border-green-500 p-4 mb-6 print-avoid-break">
+                            <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-arrow-trend-up text-green-600 mr-2"></i>Processos Consolidados (Pontos Fortes)</h3>
+                        </div>
+                        <ul id="pdf-lista-fortes" class="list-none space-y-5 pl-2 text-slate-700 text-lg"></ul>
+                    </div>
+
+                    <div class="mb-14">
+                        <div class="bg-slate-50 border-l-4 border-orange-500 p-4 mb-6 print-avoid-break">
+                            <h3 class="text-xl font-bold text-slate-800"><i class="fa-solid fa-screwdriver-wrench text-orange-600 mr-2"></i>Oportunidades de Evolução</h3>
+                        </div>
+                        <ul id="pdf-lista-melhorias" class="list-none space-y-5 pl-2 text-slate-700 text-lg"></ul>
+                    </div>
+                `;
+                
+                dynamicContent.innerHTML = htmlCliente;
+
+                const listaFortes = document.getElementById('pdf-lista-fortes');
+                const listaMelhorias = document.getElementById('pdf-lista-melhorias');
+                
+                let countFortes = 0;
+                let countMelhorias = 0;
+
+                marcosDeSucesso.forEach(marco => {
+                    if (avaliacoes[marco.id] !== undefined) {
+                        const nota = avaliacoes[marco.id];
+                        const observacao = document.getElementById(`obs-input-${marco.id}`).value;
+                        
+                        let textoObs = "";
+                        if (observacao) {
+                            textoObs = `<div class="mt-2 text-base text-slate-600 border-l-2 border-slate-300 pl-3 italic">"${observacao}"</div>`;
+                        } else if (nota <= 2 && marco.mensagemMelhoria) {
+                            textoObs = `<div class="mt-2 text-base text-slate-600 bg-orange-50 p-3 rounded-lg"><i class="fa-solid fa-lightbulb text-orange-500 mr-2"></i><strong>Recomendação:</strong> ${marco.mensagemMelhoria}</div>`;
+                        }
+
+                        const liHTML = `
+                            <li class="border-b border-gray-100 pb-4 mb-4 print-avoid-break block">
+                                <span class="font-bold text-slate-800"><i class="fa-solid fa-check text-green-500 mr-3"></i>${marco.nome}</span>
+                                ${textoObs}
+                            </li>
+                        `;
+
+                        if (nota >= 3) {
+                            listaFortes.insertAdjacentHTML('beforeend', liHTML);
+                            countFortes++;
+                        } else {
+                            listaMelhorias.insertAdjacentHTML('beforeend', liHTML);
+                            countMelhorias++;
+                        }
+                    }
+                });
+
+                if (countFortes === 0) listaFortes.innerHTML = '<li class="text-base text-slate-400 italic">Nenhum processo consolidado registrado nesta avaliação.</li>';
+                if (countMelhorias === 0) listaMelhorias.innerHTML = '<li class="text-base text-slate-400 italic">Nenhum ponto de atenção identificado.</li>';
+
+            } else if (tipo === 'is') {
+                let htmlIS = `
+                    <div class="mb-10 print-avoid-break border-b border-gray-200 pb-6">
+                        <div class="flex justify-between items-end mb-3">
+                            <h2 class="text-3xl font-black text-slate-800">Relatório Técnico - CSI</h2>
+                            <div class="text-right">
+                                <p class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-1">Adesão Prática</p>
+                                <p class="text-3xl font-black text-blue-600">${valorAdesao}</p>
+                            </div>
+                        </div>
+                        <p class="text-slate-500 text-lg">Registro integral das notas (0 a 4) para histórico do escritório.</p>
+                    </div>
+                    <div class="space-y-4">
+                `;
+
+                marcosDeSucesso.forEach(marco => {
+                    const num = String(marco.id).padStart(2, '0');
+                    const nota = avaliacoes[marco.id] !== undefined ? avaliacoes[marco.id] : 'N/A';
+                    const observacao = document.getElementById(`obs-input-${marco.id}`) ? document.getElementById(`obs-input-${marco.id}`).value : '';
+                    
+                    let corBadge = "bg-gray-100 text-gray-700";
+                    if (nota === 0) corBadge = "bg-red-100 text-red-800";
+                    else if (nota === 1) corBadge = "bg-orange-100 text-orange-800";
+                    else if (nota === 2) corBadge = "bg-yellow-100 text-yellow-800";
+                    else if (nota === 3) corBadge = "bg-green-100 text-green-800";
+                    else if (nota === 4) corBadge = "bg-blue-100 text-blue-800";
+
+                    let textoObs = observacao ? `<div class="mt-2 text-base text-slate-600 border-l-2 border-slate-300 pl-3 italic">"${observacao}"</div>` : '';
+
+                    htmlIS += `
+                        <div class="border-b border-gray-100 pb-4 print-avoid-break mb-4">
+                            <div class="flex justify-between items-start">
+                                <div class="pr-6 flex-1">
+                                    <h4 class="font-bold text-slate-800 text-lg"><span class="text-slate-400 mr-2">#${num}</span>${marco.nome}</h4>
+                                    ${textoObs}
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <span class="px-4 py-1.5 text-base font-black rounded-md ${corBadge}">Nota: ${nota}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                htmlIS += `</div>`;
+                dynamicContent.innerHTML = htmlIS;
+            }
+
+            window.print(); 
+        }
+
+        window.onload = renderizarMarcos;
+    </script>
+</body>
+</html>

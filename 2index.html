@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSI - Avaliação de Marcos de Sucesso</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nota0: '#ef4444',
+                        nota1: '#f97316',
+                        nota2: '#eab308',
+                        nota3: '#22c55e',
+                        nota4: '#2563eb',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .nota-btn.selected[data-nota="0"] { background-color: #ef4444; color: white; border-color: #ef4444; }
+        .nota-btn.selected[data-nota="1"] { background-color: #f97316; color: white; border-color: #f97316; }
+        .nota-btn.selected[data-nota="2"] { background-color: #eab308; color: white; border-color: #eab308; }
+        .nota-btn.selected[data-nota="3"] { background-color: #22c55e; color: white; border-color: #22c55e; }
+        .nota-btn.selected[data-nota="4"] { background-color: #2563eb; color: white; border-color: #2563eb; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Estilos EXCLUSIVOS para gerar o PDF */
+        @media print {
+            body { background-color: white; padding: 0; margin: 0; }
+            .no-print { display: none !important; }
+            
+            /* Oculta toda a interface do sistema na hora da impressão */
+            #main-interface { display: none !important; }
+            
+            /* Exibe apenas o layout formatado do relatório para o cliente */
+            #pdf-report { display: block !important; }
+            
+            @page { margin: 1.5cm; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 pb-20">
+
+    <!-- ========================================== -->
+    <!-- INTERFACE PRINCIPAL DO SISTEMA (IS VÊ ISSO) -->
+    <!-- ========================================== -->
+    <div id="main-interface">
+        
+        <!-- Navegação Superior -->
+        <nav class="bg-slate-900 text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-40 no-print">
+            <div class="flex items-center gap-3">
+                <h1 class="text-xl font-bold">Avaliação de Marcos de Sucesso</h1>
+            </div>
+        </nav>
+
+        <div class="max-w-6xl mx-auto mt-8 p-4">
+            
+            <!-- Cabeçalho do Cliente (Editável) -->
+            <div class="bg-white p-6 rounded-lg shadow-sm mb-6 flex flex-col md:flex-row justify-between md:items-start border-l-4 border-blue-600 gap-4">
+                <div class="flex flex-col md:flex-row gap-6 w-full">
+                    <!-- Logo Advbox -->
+                    <img src="Avatar Principal.png" alt="Logo Advbox" class="w-20 h-20 object-contain rounded-md">
+                    
+                    <!-- Dados da Análise (Inputs Manuais) -->
+                    <div class="w-full pt-1">
+                        <!-- NOME DO CLIENTE (Sem a palavra escritório) -->
+                        <div class="mb-4">
+                            <input type="text" id="input-nome-cliente" placeholder="Digite o nome do cliente..." class="text-2xl font-bold text-gray-800 bg-transparent border-b border-gray-300 focus:border-blue-500 outline-none w-full max-w-lg pb-1 transition-colors">
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-sm text-gray-600">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-hashtag text-blue-500"></i><strong>ID da Conta Advbox:</strong>
+                                <input type="text" placeholder="Ex: 12345" class="bg-transparent border-b border-gray-300 focus:border-blue-500 outline-none w-32 pb-1 transition-colors">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-user-tie text-blue-500"></i><strong>IS Responsável:</strong>
+                                <select id="input-is-responsavel" class="bg-transparent border-b border-gray-300 focus:border-blue-500 outline-none w-48 pb-1 transition-colors cursor-pointer text-gray-700">
+                                    <option value="" disabled selected>Selecione...</option>
+                                    <option value="Ana Carolina">Ana Carolina</option>
+                                    <option value="Camila">Camila</option>
+                                    <option value="Carolina">Carolina</option>
+                                    <option value="Douglas">Douglas</option>
+                                    <option value="João Vitor">João Vitor</option>
+                                    <option value="Kaleu">Kaleu</option>
+                                    <option value="Karin">Karin</option>
+                                    <option value="Karlessa">Karlessa</option>
+                                    <option value="Larissa">Larissa</option>
+                                    <option value="Lorraine">Lorraine</option>
+                                    <option value="Luisa">Luisa</option>
+                                    <option value="Maiquelle">Maiquelle</option>
+                                    <option value="Marcela">Marcela</option>
+                                    <option value="Nathália">Nathália</option>
+                                    <option value="Rebeca">Rebeca</option>
+                                    <option value="Taline">Taline</option>
+                                    <option value="Tamiris">Tamiris</option>
+                                    <option value="Tauanne">Tauanne</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-regular fa-calendar text-blue-500"></i><strong>Data da Análise:</strong>
+                                <input type="date" id="input-data-analise" class="bg-transparent border-b border-gray-300 focus:border-blue-500 outline-none w-36 pb-1 transition-colors">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botões de Ação -->
+                <div class="flex gap-3 no-print mt-4 md:mt-0">
+                    <button onclick="gerarRelatorioIA()" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-90 text-white px-4 py-2 rounded-md font-semibold transition shadow-md whitespace-nowrap">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Relatório IA
+                    </button>
+                </div>
+            </div>
+
+            <!-- Indicadores (KPIs) -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white p-4 rounded-lg shadow-sm border-t-4 border-blue-500 text-center">
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Índice de Maturidade</p>
+                    <p class="text-3xl font-bold text-gray-800" id="kpi-maturidade">0%</p>
+                    <span id="badge-maturidade" class="text-xs font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded-full mt-2 inline-block">Não Avaliado</span>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center">
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Aderência</p>
+                    <p class="text-3xl font-bold text-gray-800" id="kpi-aderencia">0.0%</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center">
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Média Geral</p>
+                    <p class="text-3xl font-bold text-gray-800" id="kpi-media">0.00</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center">
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Marcos Avaliados</p>
+                    <p class="text-3xl font-bold text-gray-800"><span id="kpi-avaliados">0</span> <span class="text-lg text-gray-400">/ 17</span></p>
+                </div>
+            </div>
+
+            <!-- Container dinâmico da Lista de Marcos -->
+            <h3 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">Diagnóstico dos Marcos de Sucesso</h3>
+            
+            <div id="lista-marcos" class="space-y-4">
+                <!-- Os cards serão injetados aqui via JavaScript -->
+            </div>
+
+            <!-- Botão Gerar PDF -->
+            <div class="mt-10 flex justify-end no-print">
+                <button onclick="gerarPDF()" class="bg-slate-800 hover:bg-slate-700 text-white px-6 py-3 rounded-md font-bold transition shadow-lg flex items-center gap-2 text-lg">
+                    <i class="fa-solid fa-file-pdf"></i> Gerar Documento PDF
+                </button>
+            </div>
+
+        </div>
+    </div> <!-- Fim Main Interface -->
+
+
+    <!-- ========================================== -->
+    <!-- LAYOUT DO PDF (OCULTO NA TELA, VISÍVEL NO PDF) -->
+    <!-- ========================================== -->
+    <div id="pdf-report" class="hidden bg-white w-full max-w-4xl mx-auto p-8">
+        
+        <!-- Cabeçalho do PDF -->
+        <div class="flex items-center gap-6 mb-10 border-b-2 border-gray-200 pb-6">
+            <img src="Avatar Principal.png" alt="Logo Advbox" class="w-24 h-24 object-contain">
+            <div>
+                <h1 id="pdf-cliente-nome" class="text-3xl font-bold text-gray-900 mb-2">Nome do Cliente</h1>
+                <div class="flex gap-6 text-gray-600 text-sm">
+                    <p><i class="fa-solid fa-user-tie text-blue-600 mr-2"></i><strong>IS Responsável:</strong> <span id="pdf-is-nome"></span></p>
+                    <p><i class="fa-regular fa-calendar text-blue-600 mr-2"></i><strong>Data da Análise:</strong> <span id="pdf-data"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Relatório Executivo de Avaliação</h2>
+            <p class="text-gray-600">Este documento apresenta um resumo estratégico da sua operação baseado na metodologia de Marcos de Sucesso. Abaixo estão listados os processos que já apresentam excelência e aqueles que necessitam de atenção para garantir a máxima eficiência do seu negócio.</p>
+        </div>
+
+        <!-- Pontos Fortes (Notas 3 e 4) -->
+        <div class="mb-10">
+            <div class="bg-green-50 border-l-4 border-green-500 p-3 mb-4 rounded-r">
+                <h3 class="text-xl font-bold text-green-800"><i class="fa-solid fa-arrow-trend-up mr-2"></i>Pontos Fortes da Operação</h3>
+            </div>
+            <ul id="pdf-lista-fortes" class="list-none space-y-4 pl-2 text-gray-800">
+                <!-- Injetado via JS -->
+            </ul>
+        </div>
+
+        <!-- Pontos de Melhoria (Notas 0, 1 e 2) -->
+        <div>
+            <div class="bg-orange-50 border-l-4 border-orange-500 p-3 mb-4 rounded-r">
+                <h3 class="text-xl font-bold text-orange-900"><i class="fa-solid fa-screwdriver-wrench mr-2"></i>Pontos de Melhoria e Atenção</h3>
+            </div>
+            <ul id="pdf-lista-melhorias" class="list-none space-y-4 pl-2 text-gray-800">
+                <!-- Injetado via JS -->
+            </ul>
+        </div>
+
+    </div> <!-- Fim Layout PDF -->
+
+
+    <!-- Modal Relatório IA (Oculto) -->
+    <div id="modalIA" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4 no-print">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="bg-gradient-to-r from-blue-900 to-purple-900 p-6 text-white sticky top-0 flex justify-between items-start">
+                <div>
+                    <h2 class="text-2xl font-bold"><i class="fa-solid fa-robot mr-2 text-blue-300"></i>Relatório Executivo IA</h2>
+                    <p class="text-blue-200 mt-1">Análise baseada nos marcos avaliados.</p>
+                </div>
+                <button onclick="fecharModalIA()" class="text-white hover:text-gray-300 text-2xl">&times;</button>
+            </div>
+            <div class="p-8 text-gray-700 text-center">
+                <i class="fa-solid fa-gears text-4xl text-gray-300 mb-4 animate-spin"></i>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Processando com Gemini...</h3>
+                <p class="text-gray-500">Na versão final, o sistema enviará as notas dos 17 marcos para a IA gerar o diagnóstico.</p>
+            </div>
+            <div class="p-4 bg-gray-100 flex justify-end gap-3 rounded-b-lg">
+                <button onclick="fecharModalIA()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-semibold transition">Fechar Análise</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Define a data atual automaticamente no campo de data ao carregar a página
+        document.getElementById('input-data-analise').valueAsDate = new Date();
+
+        const marcosDeSucesso = [
+            { id: 1, nome: "Responsável Intimações", desc: "Definição clara do responsável pelas intimações." },
+            { id: 2, nome: "Atribuição de tarefas a partir das intimações RI-DT", desc: "Geração de tarefas vinculadas no sistema." },
+            { id: 3, nome: "Sistema de controle de prazos fatais padronizados nas tarefas certas", desc: "Uso rigoroso do controle de prazos fatais." },
+            { id: 4, nome: "Controlar as 4 datas base dos processos", desc: "Lançamento correto das datas principais de tramitação." },
+            { id: 5, nome: "Organização dos processos por fase/etapa adequada", desc: "Estruturação visual correta da evolução processual." },
+            { id: 6, nome: "Gestão por tarefa configurada", desc: "Lista de tarefas nas fases certas, pontuação e não genéricas." },
+            { id: 7, nome: "100% da equipe aprendeu a usar o sistema e possui usuário ativo", desc: "Adesão e treinamento completo da equipe." },
+            { id: 8, nome: "Comunicação Multilateral pelo sistema", desc: "Comunicação centralizada na plataforma." },
+            { id: 9, nome: "Uso correto de tarefas, não usar só recado ou tarefas nos andamentos", desc: "Tarefas acionáveis em vez de meras anotações." },
+            { id: 10, nome: "Integração das intimações: Diários e Eletrônicas", desc: "Captura automática de publicações operante." },
+            { id: 11, nome: "100% dos processos e recursos no sistema (Judiciais e Administrativos)", desc: "Centralização total do acervo." },
+            { id: 12, nome: "Grupos e tipos de ações definidos", desc: "Classificação eficiente para relatórios." },
+            { id: 13, nome: "Registro de honorários vinculados ao processo", desc: "Gestão de contratos e recebíveis no processo." },
+            { id: 14, nome: "Usar o Assas", desc: "Emissão e controle de cobranças ativada." },
+            { id: 15, nome: "Financeiro parcial pelo sistema (com cadastramento adequado)", desc: "Controle básico de contas a pagar e receber." },
+            { id: 16, nome: "Acompanhar a Origem dos Clientes", desc: "Registro de como o cliente chegou ao escritório." },
+            { id: 17, nome: "Cadastro de clientes completo e atualizado", desc: "Fichas completas com todos os dados essenciais." }
+        ];
+
+        let avaliacoes = {};
+
+        function renderizarMarcos() {
+            const container = document.getElementById('lista-marcos');
+            container.innerHTML = '';
+
+            marcosDeSucesso.forEach(marco => {
+                const num = String(marco.id).padStart(2, '0');
+                const html = `
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-gray-200 hover:border-blue-300 transition" id="card-${marco.id}">
+                    <div class="flex justify-between mb-4">
+                        <div>
+                            <h4 class="font-bold text-lg text-gray-800"><span class="text-blue-500 mr-2">#${num}</span>${marco.nome}</h4>
+                            <p class="text-sm text-gray-500 mt-1">${marco.desc}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Botões de Nota -->
+                    <div class="flex gap-2 flex-wrap mb-4">
+                        <button class="nota-btn flex-1 min-w-[120px] py-2 border rounded font-semibold text-gray-500 text-sm hover:bg-gray-50" data-nota="0" onclick="selecionarNota(this, ${marco.id})">0 - Não iniciado</button>
+                        <button class="nota-btn flex-1 min-w-[120px] py-2 border rounded font-semibold text-gray-500 text-sm hover:bg-gray-50" data-nota="1" onclick="selecionarNota(this, ${marco.id})">1 - Inicial</button>
+                        <button class="nota-btn flex-1 min-w-[120px] py-2 border rounded font-semibold text-gray-500 text-sm hover:bg-gray-50" data-nota="2" onclick="selecionarNota(this, ${marco.id})">2 - Em desenv.</button>
+                        <button class="nota-btn flex-1 min-w-[120px] py-2 border rounded font-semibold text-gray-500 text-sm hover:bg-gray-50" data-nota="3" onclick="selecionarNota(this, ${marco.id})">3 - Consolidado</button>
+                        <button class="nota-btn flex-1 min-w-[120px] py-2 border rounded font-semibold text-gray-500 text-sm hover:bg-gray-50" data-nota="4" onclick="selecionarNota(this, ${marco.id})">4 - Excelência</button>
+                    </div>
+
+                    <!-- Status e Observações -->
+                    <p class="text-sm mt-2 mb-2 font-semibold hidden" id="status-${marco.id}"></p>
+                    
+                    <div class="hidden mt-2" id="obs-container-${marco.id}">
+                        <textarea id="obs-input-${marco.id}" class="w-full border rounded p-3 text-sm focus:ring focus:ring-blue-200 outline-none text-gray-700 bg-gray-50 transition-colors" rows="2" placeholder="Observações do IS (Isso aparecerá no relatório PDF)..."></textarea>
+                    </div>
+                </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function selecionarNota(btn, idMarco) {
+            const containerBtns = btn.parentElement;
+            const botoes = containerBtns.querySelectorAll('.nota-btn');
+            botoes.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+
+            const nota = parseInt(btn.getAttribute('data-nota'));
+            avaliacoes[idMarco] = nota;
+
+            document.getElementById(`obs-container-${idMarco}`).classList.remove('hidden');
+
+            const statusText = document.getElementById(`status-${idMarco}`);
+            statusText.classList.remove('hidden');
+            
+            const mensagens = {
+                0: '<span class="text-red-600"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Crítico! (Nota 0)</span>',
+                1: '<span class="text-orange-500"><i class="fa-solid fa-circle-exclamation mr-1"></i>Atenção! (Nota 1)</span>',
+                2: '<span class="text-yellow-600"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>Em desenvolvimento (Nota 2)</span>',
+                3: '<span class="text-green-600"><i class="fa-solid fa-check mr-1"></i>Consolidado (Nota 3)</span>',
+                4: '<span class="text-blue-600"><i class="fa-solid fa-trophy mr-1"></i>Excelência! (Nota 4)</span>'
+            };
+            statusText.innerHTML = `Avaliação IS: ${mensagens[nota]}`;
+
+            calcularKPIs();
+        }
+
+        function calcularKPIs() {
+            const notasAtribuidas = Object.values(avaliacoes);
+            const qtdAvaliados = notasAtribuidas.length;
+            
+            if (qtdAvaliados === 0) return;
+
+            const soma = notasAtribuidas.reduce((a, b) => a + b, 0);
+            const media = soma / qtdAvaliados;
+            const pontuacaoMaximaAtual = qtdAvaliados * 4;
+            const aderencia = (soma / pontuacaoMaximaAtual) * 100;
+            const maturidade = (media / 4) * 100;
+
+            document.getElementById('kpi-avaliados').innerText = qtdAvaliados;
+            document.getElementById('kpi-media').innerText = media.toFixed(2);
+            document.getElementById('kpi-aderencia').innerText = aderencia.toFixed(1) + '%';
+            document.getElementById('kpi-maturidade').innerText = Math.round(maturidade) + '%';
+        }
+
+        function gerarRelatorioIA() { document.getElementById('modalIA').classList.remove('hidden'); }
+        function fecharModalIA() { document.getElementById('modalIA').classList.add('hidden'); }
+        
+        // Formata data de YYYY-MM-DD para DD/MM/YYYY
+        function formatarData(dataString) {
+            if (!dataString) return "Não informada";
+            const partes = dataString.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+        // Prepara os dados e aciona a impressão
+        function gerarPDF() { 
+            // 1. Pegar dados do cabeçalho
+            const cliente = document.getElementById('input-nome-cliente').value || "Nome não informado";
+            const isResp = document.getElementById('input-is-responsavel').value || "Não informado";
+            const dataAnalise = document.getElementById('input-data-analise').value;
+            
+            // 2. Preencher no layout do PDF
+            document.getElementById('pdf-cliente-nome').innerText = cliente;
+            document.getElementById('pdf-is-nome').innerText = isResp;
+            document.getElementById('pdf-data').innerText = formatarData(dataAnalise);
+
+            // 3. Separar pontos fortes e melhorias
+            const listaFortes = document.getElementById('pdf-lista-fortes');
+            const listaMelhorias = document.getElementById('pdf-lista-melhorias');
+            
+            listaFortes.innerHTML = '';
+            listaMelhorias.innerHTML = '';
+            
+            let countFortes = 0;
+            let countMelhorias = 0;
+
+            marcosDeSucesso.forEach(marco => {
+                if (avaliacoes[marco.id] !== undefined) {
+                    const nota = avaliacoes[marco.id];
+                    const observacao = document.getElementById(`obs-input-${marco.id}`).value;
+                    
+                    // Cria o texto descritivo. Se o IS não preencheu obs, usa um texto padrão simples.
+                    let textoObs = observacao ? `<span class="block mt-1 text-sm text-gray-500 italic">" ${observacao} "</span>` : '';
+
+                    const liHTML = `
+                        <li class="border-b border-gray-100 pb-3">
+                            <span class="font-semibold text-gray-800"><i class="fa-solid fa-check text-sm mr-2 text-gray-400"></i>${marco.nome}</span>
+                            ${textoObs}
+                        </li>
+                    `;
+
+                    if (nota >= 3) {
+                        listaFortes.insertAdjacentHTML('beforeend', liHTML);
+                        countFortes++;
+                    } else {
+                        listaMelhorias.insertAdjacentHTML('beforeend', liHTML);
+                        countMelhorias++;
+                    }
+                }
+            });
+
+            // Se não houver nada avaliado em alguma categoria
+            if (countFortes === 0) {
+                listaFortes.innerHTML = '<li class="text-sm text-gray-500 italic">Nenhum ponto forte registrado nesta avaliação.</li>';
+            }
+            if (countMelhorias === 0) {
+                listaMelhorias.innerHTML = '<li class="text-sm text-gray-500 italic">Nenhum ponto de melhoria ou atenção identificado.</li>';
+            }
+
+            // 4. Aciona a impressão nativa do navegador
+            window.print(); 
+        }
+
+        window.onload = renderizarMarcos;
+    </script>
+</body>
+</html>
